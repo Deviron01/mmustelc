@@ -1,0 +1,6 @@
+{
+  "name": "MMUST Equity Leaders Chapter",
+  "description": "Information and member portal for the MMUST Equity Leaders Chapter (ELC) containing a landing page, direct registration (for ordinary members and administrators), a secure login page, and an interactive upcoming activities and events dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

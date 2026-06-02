@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Auth helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             getUserData(request.auth.uid).role == "admin";
+    }
+
+    // --- Users Collection ---
+    match /users/{userId} {
+      allow read: if true;
+      
+      // Self-registration is allowed for members and admins
+      allow create: if isSignedIn() && isOwner(userId) && 
+                      (request.resource.data.role == "member" || request.resource.data.role == "admin");
+                      
+      // Admin can create both admins and members
+      allow create: if isAdmin();
+      
+      // Self-update is allowed but user cannot escalate role or ID
+      allow update: if isOwner(userId) && 
+                      request.resource.data.role == resource.data.role &&
+                      request.resource.data.id == resource.data.id;
+                      
+      // Admin has full control
+      allow update, delete: if isAdmin();
+    }
+
+    // --- Events Collection ---
+    match /events/{eventId} {
+      allow read: if true; // Public access to calendar of EGF events
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() && 
+        // Allow members to RSVP (only modify attendance tracking and list)
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendeesCount', 'registeredEmails'])
+      );
+    }
+
+    // --- Leaders Collection ---
+    match /leaders/{leaderId} {
+      allow read: if true; // Publicly visible chapter leadership committee
+      allow write: if isAdmin();
+    }
+
+    // --- Patrons Collection ---
+    match /patrons/{patronId} {
+      allow read: if true; // Publicly visible chapter patron
+      allow write: if isAdmin();
+    }
+
+    // --- Forum Posts Collection ---
+    match /forumPosts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && 
+                      request.resource.data.userEmail == request.auth.token.email &&
+                      request.resource.data.id == postId;
+      allow update: if isSignedIn() && (
+        // Allow liking post
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy']) ||
+        // Allow owner to update post content
+        (resource.data.userEmail == request.auth.token.email && 
+         request.resource.data.userEmail == resource.data.userEmail &&
+         request.resource.data.id == resource.data.id)
+      );
+      allow delete: if isSignedIn() && (
+        resource.data.userEmail == request.auth.token.email || isAdmin()
+      );
+    }
+
+    // --- Gallery Photos Collection ---
+    match /galleryPhotos/{photoId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.id == photoId;
+      allow delete: if isSignedIn() && (
+        resource.data.uploadedBy == request.auth.token.email || isAdmin()
+      );
+    }
+
+    // --- Instant Messages (Chats) Collection ---
+    match /chats/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && 
+                      request.resource.data.senderEmail == request.auth.token.email &&
+                      request.resource.data.id == messageId;
+      allow delete: if isSignedIn() && (
+        resource.data.senderEmail == request.auth.token.email || isAdmin()
+      );
+    }
+  }
+}

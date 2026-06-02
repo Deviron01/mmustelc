@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Details of registered members and administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "scholarCode": { "type": "string" },
+        "yearOfStudy": { "type": "string" },
+        "course": { "type": "string" },
+        "role": { "type": "string" },
+        "registrationDate": { "type": "string" },
+        "profileImageUrl": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "phoneNumber", "scholarCode", "yearOfStudy", "course", "role", "registrationDate"]
+    },
+    "ChapterEvent": {
+      "title": "ChapterEvent",
+      "description": "Chapter events and activities, with RSVP lists",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "venue": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "attendeesCount": { "type": "integer" },
+        "registeredEmails": { "type": "array" },
+        "isCustom": { "type": "boolean" },
+        "registrationFee": { "type": "string" },
+        "feedbackLink": { "type": "string" },
+        "isPassed": { "type": "boolean" }
+      },
+      "required": ["id", "title", "date", "venue", "category", "description", "attendeesCount", "registeredEmails", "registrationFee"]
+    },
+    "ChapterLeader": {
+      "title": "ChapterLeader",
+      "description": "Details of the individual leaders of the ELC chapter",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "course": { "type": "string" },
+        "year": { "type": "string" },
+        "scholarCode": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "quote": { "type": "string" }
+      },
+      "required": ["id", "name", "role", "course", "year", "scholarCode", "imageUrl", "quote"]
+    },
+    "ChapterPatron": {
+      "title": "ChapterPatron",
+      "description": "The patron coordinates the chapter integrated with the university Dean of Students",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["name", "title", "description"]
+    },
+    "ChapterForumPost": {
+      "title": "ChapterForumPost",
+      "description": "Community workspace forum posts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userFullName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "role": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "likes": { "type": "integer" },
+        "likedBy": { "type": "array" }
+      },
+      "required": ["id", "userFullName", "userEmail", "role", "content", "timestamp", "likes", "likedBy"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Chapter photos of outreach program events",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string" },
+        "caption": { "type": "string" },
+        "date": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "eventName": { "type": "string" }
+      },
+      "required": ["id", "url", "caption", "date", "uploadedBy"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Instant chat messages sent between ELC scholars in real-time",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderEmail": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "senderName", "senderEmail", "senderRole", "content", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles indexed by UID"
+    },
+    "/events/{eventId}": {
+      "schema": "ChapterEvent",
+      "description": "Chapter events indexed by ID"
+    },
+    "/leaders/{leaderId}": {
+      "schema": "ChapterLeader",
+      "description": "Leaders of the chapter"
+    },
+    "/patrons/{patronId}": {
+      "schema": "ChapterPatron",
+      "description": "The page patron state definition"
+    },
+    "/forumPosts/{postId}": {
+      "schema": "ChapterForumPost",
+      "description": "Group forum feed posts"
+    },
+    "/galleryPhotos/{photoId}": {
+      "schema": "GalleryPhoto",
+      "description": "EGF campus outreach and leadership photo gallery"
+    },
+    "/chats/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Real-time communication and instant chat messages between ELC scholars"
+    }
+  }
+}
